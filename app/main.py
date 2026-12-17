@@ -1,8 +1,10 @@
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 import os
 import socket
 
 app = FastAPI(title="DevOps Live 3-Tier App")
+Instrumentator().instrument(app).expose(app)
 
 @app.get("/")
 def read_root():
