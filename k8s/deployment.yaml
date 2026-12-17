@@ -17,7 +17,7 @@ spec:
       containers:
         - name: fastapi
           image: ghcr.io/heyjarvis99/devops-live-project:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
