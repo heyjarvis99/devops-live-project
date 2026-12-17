@@ -38,3 +38,12 @@ Test in another terminal:
 Clean up:
 
     kubectl delete -f k8s/
+
+## Live AWS Deployment (ap-south-1)
+
+- **Infrastructure (`terraform/`):** Provisions a custom VPC (`10.0.0.0/16`), public web subnet (`10.0.1.0/24`) with Internet Gateway and route table, private app/DB subnets (`10.0.2.0/24`, `10.0.3.0/24`), security group (`8000/tcp`), and an Amazon Linux 2023 `t3.micro` EC2 instance running the GHCR container via `user_data`.
+- **Live Endpoint:** `http://52.66.230.226:8000` (Health: `/health`, Metrics: `/metrics`).
+
+Clean up AWS resources when finished:
+
+cd terraform && terraform destroy -auto-approve

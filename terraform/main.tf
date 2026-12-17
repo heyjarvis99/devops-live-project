@@ -12,6 +12,21 @@ provider "aws" {
   region = var.aws_region
 }
 
+data "aws_ami" "al2023" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
@@ -66,6 +81,25 @@ resource "aws_subnet" "public" {
   }
 }
 
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-public-rt"
+    Environment = var.environment
+  }
+}
+
+resource "aws_route_table_association" "public" {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+
 resource "aws_subnet" "private_app" {
   vpc_id     = aws_vpc.main.id
   cidr_block = "10.0.2.0/24"
@@ -82,6 +116,31 @@ resource "aws_subnet" "private_db" {
   tags = {
     Name        = "${var.project_name}-${var.environment}-private-db"
     Tier        = "db"
+    Environment = var.environment
+  }
+}
+
+resource "aws_instance" "app_server" {
+  ami                         = data.aws_ami.al2023.id
+  instance_type               = "t3.micro"
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.app_sg.id]
+  associate_public_ip_address = true
+
+  user_data = <<-EOF
+              #!/bin/bash
+              dnf update -y
+              dnf install -y docker
+              systemctl enable --now docker
+              docker run -d --restart unless-stopped \
+                --name devops-live-app \
+                -e APP_ENV=${var.environment} \
+                -p 8000:8000 \
+                ghcr.io/heyjarvis99/devops-live-project:latest
+              EOF
+
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-app-ec2"
     Environment = var.environment
   }
 }

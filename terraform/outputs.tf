@@ -22,3 +22,13 @@ output "private_db_subnet_id" {
   description = "ID of the private db-tier subnet"
   value       = aws_subnet.private_db.id
 }
+
+output "ec2_public_ip" {
+  description = "Public IP address of the FastAPI EC2 instance"
+  value       = aws_instance.app_server.public_ip
+}
+
+output "app_url" {
+  description = "Public URL for the FastAPI application"
+  value       = "http://${aws_instance.app_server.public_ip}:8000"
+}
