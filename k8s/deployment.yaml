@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-live-app
+  labels:
+    app: devops-live-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-live-app
+  template:
+    metadata:
+      labels:
+        app: devops-live-app
+    spec:
+      containers:
+        - name: fastapi
+          image: ghcr.io/heyjarvis99/devops-live-project:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_ENV
+              value: "kubernetes"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
