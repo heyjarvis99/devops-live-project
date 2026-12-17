@@ -46,3 +46,42 @@ resource "aws_security_group" "app_sg" {
     Name = "${var.project_name}-app-sg"
   }
 }
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.main.id
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-igw"
+    Environment = var.environment
+  }
+}
+
+resource "aws_subnet" "public" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.1.0/24"
+  map_public_ip_on_launch = true
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-public-subnet"
+    Tier        = "web"
+    Environment = var.environment
+  }
+}
+
+resource "aws_subnet" "private_app" {
+  vpc_id     = aws_vpc.main.id
+  cidr_block = "10.0.2.0/24"
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-private-app"
+    Tier        = "app"
+    Environment = var.environment
+  }
+}
+
+resource "aws_subnet" "private_db" {
+  vpc_id     = aws_vpc.main.id
+  cidr_block = "10.0.3.0/24"
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-private-db"
+    Tier        = "db"
+    Environment = var.environment
+  }
+}

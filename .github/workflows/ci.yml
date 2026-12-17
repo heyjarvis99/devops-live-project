@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build-and-check:
+  test-build-and-validate:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,8 +19,25 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies & test tools
+        run: |
+          pip install -r app/requirements.txt
+          pip install pytest httpx
+
       - name: Check Python syntax
         run: python -m py_compile app/main.py
+
+      - name: Run unit tests
+        run: PYTHONPATH=app pytest -v app/tests
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Validate Terraform
+        working-directory: terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
 
       - name: Build Docker image
         run: docker build -t devops-live-app:latest ./app
